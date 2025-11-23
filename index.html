@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<title>Kvíz – Verejná správa</title>
+<style>
+    body { 
+        font-family: Arial, sans-serif; 
+        max-width: 700px; 
+        margin: 30px auto; 
+        text-align: center;
+    }
+    .question { font-size: 1.3em; margin-bottom: 20px; }
+    button { 
+        padding: 12px 25px; 
+        margin: 10px; 
+        font-size: 1.1em; 
+        cursor: pointer; 
+        color: white;
+        border: none;
+        border-radius: 8px;
+    }
+    .btn-true { background-color: #28a745; }
+    .btn-false { background-color: #dc3545; }
+    #feedback { font-weight: bold; margin-top: 20px; }
+    #final-screen { display: none; }
+</style>
+</head>
+<body>
+
+<h1>Kvíz – Verejná správa</h1>
+
+<div id="quiz">
+    <div id="counter"></div>
+    <div id="question" class="question"></div>
+
+    <button class="btn-true" onclick="answer(true)">Pravda</button>
+    <button class="btn-false" onclick="answer(false)">Nepravda</button>
+
+    <div id="feedback"></div>
+</div>
+
+<div id="final-screen">
+    <h2>Výsledok</h2>
+    <p id="result"></p>
+    <button class="btn-true" onclick="restartWrong()">Opakovať nesprávne</button>
+    <button class="btn-false" onclick="restartAll()">Začať celý kvíz znova</button>
+</div>
+
+<script>
+let statements = [
+    {text:"Správa je činnosťou nepretržitou, zámernou, sledujúcou určitý cieľ.", correct:true},
+    {text:"Verejná správa je činnosťou súdnou", correct:false},
+    {text:"Verejná s činnosť v súkromnom záujme", correct:false},
+    {text:"Vykonávatelia VS sú oprávnení vydávať rozhodnutia", correct:true},
+    {text:"Vykonávatelia VS nemajú normotvornú právomoc", correct:false},
+    {text:"Verejný záujem je konštantný v priestore a čase", correct:false},
+    {text:"VS predstavuje správu verejných záležitostí, ktorá sa realizuje ako prejav zákonodarnej moci v štáte", correct:false},
+    {text:"Pre VS je charakteristické, že nedisponuje ňou iba štát, ale aj ďalšie neštátne subjekty, ktoré vykonávajú správu verejných záležitostí", correct:true},
+    {text:"Orgány VS môžu konať v rozsahu a spôsobom, ktorý zákon nezakazuje", correct:false},
+    {text:"Formálne vymedzenie VS stanovuje inštitúcie a orgány, ktoré vykonávajú VS", correct:true},
+    {text:"VS je viazaná vnútornými predpismi a príkazmi nadriadeného", correct:true},
+    {text:"VS nie je iniciatívna podobne ako súdnictvo", correct:true},
+    {text:"VS je činnosťou štátnych a iných verejných inštitúcií, ktorá svojím obsahom nie je činnosťou zákonodarnou, ani súdnou.", correct:true},
+    {text:"Materiálne a formálne vymedzenie VS sa úplne neprelína", correct:true},
+    {text:"VS sa podieľa na príprave návrhov zákonov", correct:true},
+    {text:"VS nemôže vydávať vlastné právne normy", correct:false},
+    {text:"Do kompetencie VS patrí aj rozhodovanie trestných vecí", correct:true},
+    {text:"VS vykonáva aj okresný súd", correct:false},
+    {text:"VS je viazaná len ústavou, úst. Zákonmi a zákonmi", correct:false},
+    {text:"VS je iniciatívna", correct:true},
+    {text:"VS je širší pojem ako výkonná moc", correct:false},
+    {text:"Prezident je subjektom VS", correct:false},
+    {text:"Súčasťou VS je štátna správa", correct:true},
+    {text:"Obec vykonáva VS", correct:true},
+    {text:"VS vykonáva aj občianske združenie na ochranu životného prostredia", correct:false},
+    {text:"Riadiace prvky v činnosti štátnej správy súvisia predovšetkým s organizátorskou povahou štátnej správy a prejavujú sa v jej zameraní na cieľ", correct:true},
+    {text:"Ako študent verejnej vysokej školy môžem participovať na výkone samosprávy", correct:true},
+    {text:"Samosprávu delíme na štátnu a neštátnu", correct:false},
+    {text:"Obec je subjektom záujmovej samosprávy", correct:false}
+];
+
+let quizData = [];
+let wrongAnswers = [];
+let index = 0;
+let score = 0;
+
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+function startQuiz(list) {
+    quizData = shuffle([...list]);
+    wrongAnswers = [];
+    index = 0;
+    score = 0;
+    document.getElementById("final-screen").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    showQuestion();
+}
+
+function showQuestion() {
+    const q = quizData[index];
+    document.getElementById("question").innerText = q.text;
+    document.getElementById("counter").innerText = `${index+1}/${quizData.length}`;
+    document.getElementById("feedback").innerText = "";
+}
+
+function answer(ans) {
+    const correct = quizData[index].correct;
+    if (ans === correct) {
+        score++;
+        document.getElementById("feedback").innerText = "Správne!";
+        document.getElementById("feedback").style.color = "green";
+    } else {
+        document.getElementById("feedback").innerText = "Nesprávne!";
+        document.getElementById("feedback").style.color = "red";
+        wrongAnswers.push(quizData[index]);
+    }
+    setTimeout(() => {
+        index++;
+        if (index < quizData.length) showQuestion();
+        else endQuiz();
+    }, 900);
+}
+
+function endQuiz() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("final-screen").style.display = "block";
+    let percent = Math.round((score / quizData.length) * 100);
+    document.getElementById("result").innerText = `Správne: ${score}/${quizData.length} (${percent}%)`;
+}
+
+function restartAll() { startQuiz(statements); }
+function restartWrong() {
+    if (wrongAnswers.length === 0) { alert("Nemáš žiadne nesprávne odpovede."); return; }
+    startQuiz(wrongAnswers);
+}
+
+startQuiz(statements);
+</script>
+
+</body>
+</html>
